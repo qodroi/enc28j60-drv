@@ -1,0 +1,15 @@
+# .gitignore
+
+.clangd
+.clang-format
+*.ko
+*.o
+*.mod*
+.*.cmd
+
+Module.symvers
+modules.order
+Makefile.local
+
+build/
+doc/
