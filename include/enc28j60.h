@@ -8,7 +8,9 @@
 
 #define _DEV_NAME "enc28j60"
 
-#define netdev_incr_stat(net, stat) ((net)->stats.stat++)
+#define NETIF_MSG_DEFAULT   (NETIF_MSG_DRV | NETIF_MSG_PROBE |		\
+								NETIF_MSG_IFDOWN | NETIF_MSG_IFUP | \
+								NETIF_MSG_RX_ERR | NETIF_MSG_TX_ERR)
 
 struct enc28j60_priv {
 	struct work_struct tx_work;

@@ -15,9 +15,7 @@
 #include "enc28j60.h"
 #include "enc28j60_spi.h"
 
-#define NETIF_MSG_LVL                                                          \
-	(NETIF_MSG_DRV | NETIF_MSG_PROBE | NETIF_MSG_IFDOWN | NETIF_MSG_IFUP | \
-	 NETIF_MSG_RX_ERR | NETIF_MSG_TX_ERR)
+static bool debug_printk;
 
 static void enc28j60_hardware_init(struct net_device *net)
 {
@@ -239,10 +237,6 @@ static irqreturn_t enc28j60_hardirq(int irq, void *dev_id)
 // 	rtnl_unlock();
 // }
 
-static const struct ethtool_ops enc28j60_ethtool_ops = {
-	// .get_regs = enc28j60_get_regs,
-	// .self_test = NULL,
-};
 
 static int enc28j60_set_hw_addr(struct net_device *net)
 {
@@ -338,6 +332,20 @@ static struct net_device_stats *enc28j60_get_stats(struct net_device *net)
 	return &net->stats;
 }
 
+static void enc28j60_set_msglevel(struct net_device *net, u32 value)
+{
+	struct enc28j60_priv *priv = netdev_priv(net);
+
+	priv->msg_enable = value;
+}
+
+static u32 enc28j60_get_msglevel(struct net_device *net)
+{
+	struct enc28j60_priv *priv = netdev_priv(net);
+
+	return priv->msg_enable;
+}
+
 static int enc28j60_open(struct net_device *net)
 {
 	struct enc28j60_priv *priv = netdev_priv(net);
@@ -363,6 +371,11 @@ static int enc28j60_close(struct net_device *net)
 	return 0;
 }
 
+static const struct ethtool_ops enc28j60_ethtool_ops = {
+	.set_msglevel = enc28j60_set_msglevel,
+	.get_msglevel = enc28j60_get_msglevel,
+};
+
 static const struct net_device_ops enc28j60_net_ops = {
 	.ndo_open = enc28j60_open, /* HW ENABLE, INTERRUPT....  */
 	.ndo_stop = enc28j60_close, /* HW OFF, STOP INT... */
@@ -385,7 +398,7 @@ static int enc28j60_probe(struct spi_device *spi)
 	priv = netdev_priv(net);
 	priv->net = net;
 	priv->spi = spi;
-	priv->msg_enable = NETIF_MSG_LVL;
+	priv->msg_enable = netif_msg_init(debug_printk, NETIF_MSG_DEFAULT);
 	priv->npkt_addr = RX_BUF_START;
 	priv->full_duplex = true;
 	priv->hw_up = false;
@@ -465,6 +478,8 @@ static struct spi_driver spi_enc28j60_drv = {
 	},
 };
 module_spi_driver(spi_enc28j60_drv);
+module_param(debug_printk, bool, 0644);
+MODULE_PARM_DESC(debug_printk, "Enable debug messages (default: false)");
 
 MODULE_LICENSE("GPL v2");
 MODULE_AUTHOR("Roi L");
