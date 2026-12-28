@@ -335,7 +335,7 @@ static int enc28j60_set_mac_addr(struct net_device *net, void *addr)
 
 static struct net_device_stats *enc28j60_get_stats(struct net_device *net)
 {
-        return &net->stats;
+	return &net->stats;
 }
 
 static int enc28j60_open(struct net_device *net)
@@ -368,7 +368,7 @@ static const struct net_device_ops enc28j60_net_ops = {
 	.ndo_stop = enc28j60_close, /* HW OFF, STOP INT... */
 	.ndo_start_xmit = enc28j60_xmit_pkt,
 	.ndo_set_mac_address = enc28j60_set_mac_addr,
-        .ndo_get_stats = enc28j60_get_stats,
+	.ndo_get_stats = enc28j60_get_stats,
 };
 
 static int enc28j60_probe(struct spi_device *spi)
