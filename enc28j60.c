@@ -368,8 +368,6 @@ static const struct net_device_ops enc28j60_net_ops = {
 	.ndo_stop = enc28j60_close, /* HW OFF, STOP INT... */
 	.ndo_start_xmit = enc28j60_xmit_pkt,
 	.ndo_set_mac_address = enc28j60_set_mac_addr,
-	.ndo_hwtstamp_get = NULL,
-	.ndo_hwtstamp_set = NULL, /* Offload timestamp to Hardware */
         .ndo_get_stats = enc28j60_get_stats,
 };
 
