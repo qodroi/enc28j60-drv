@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-only
 
-#define pr_fmt(fmt) ": " fmt
+#define pr_fmt(fmt) "%s: " fmt, __func__
 
 #include <linux/etherdevice.h>
 #include <linux/rtnetlink.h>

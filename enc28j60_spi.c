@@ -3,7 +3,7 @@
 /* Access, read and write on the
  * ENC28J60 board. */
 
-#define pr_fmt(fmt) ": " fmt
+#define pr_fmt(fmt) "%s: " fmt, __func__
 
 #include <linux/iopoll.h>
 #include <linux/spi/spi.h>
