@@ -8,9 +8,9 @@
 
 #define _DEV_NAME "enc28j60"
 
-#define NETIF_MSG_DEFAULT   (NETIF_MSG_DRV | NETIF_MSG_PROBE |		\
-								NETIF_MSG_IFDOWN | NETIF_MSG_IFUP | \
-								NETIF_MSG_RX_ERR | NETIF_MSG_TX_ERR)
+#define NETIF_MSG_DEFAULT (NETIF_MSG_DRV | NETIF_MSG_PROBE |        \
+                            NETIF_MSG_IFDOWN | NETIF_MSG_IFUP |     \
+                            NETIF_MSG_RX_ERR | NETIF_MSG_TX_ERR)
 
 struct enc28j60_priv {
 	struct work_struct tx_work;
@@ -38,14 +38,14 @@ struct enc28j60_priv {
  * ERXST and ERXND (Receive buffer start/end pointer) addresses
  * will be dedicated to the receive hardware (Same for tx)
  */
-#define RX_BUF_START (0x0000)
-#define RX_BUF_END (0x1FFF - ((ETH_FRAME_LEN) + 16))
-#define TX_BUF_START ((RX_BUF_END) + 1)
-#define TX_BUF_END (0x1FFF)
+#define RX_BUF_START        (0x0000)
+#define RX_BUF_END          (0x1FFF - ((ETH_FRAME_LEN) + 16))
+#define TX_BUF_START        ((RX_BUF_END) + 1)
+#define TX_BUF_END          (0x1FFF)
 
-#define MAX_TRANSFER_BUF (ETH_FRAME_LEN + 16) /* 1530 */
+#define MAX_TRANSFER_BUF    (ETH_FRAME_LEN + 16) /* 1530 */
 
-#define MASK_DUAL_ETHER_BYTE GENMASK(12, 0)
+#define MASK_DUAL_ETHER_BYTE    GENMASK(12, 0)
 
 /* Receive Buffer Start and End location */
 #define ERXSTL 0x08
@@ -70,14 +70,14 @@ struct enc28j60_priv {
 #define ERXWRPTH 0x0F
 
 /* SPI instruction set commands */
-#define READ_CTL_REG 0x0 /* 000 */
-#define WRITE_CTL_REG 0x2 /* 010 */
-#define READ_BUF_MEM 0x1 /* 001 */
-#define WRITE_BUF_MEM 0x3 /* 011 */
-#define WRBM_CONST 0x1A
-#define BIT_FIELD_SET 0x4 /* 100 */
+#define READ_CTL_REG    0x0 /* 000 */
+#define WRITE_CTL_REG   0x2 /* 010 */
+#define READ_BUF_MEM    0x1 /* 001 */
+#define WRITE_BUF_MEM   0x3 /* 011 */
+#define WRBM_CONST      0x1A
+#define BIT_FIELD_SET   0x4 /* 100 */
 #define BIT_FIELD_CLEAR 0x5 /* 101 */
-#define SYS_RESET_CMD 0x7 /* 111 */
+#define SYS_RESET_CMD   0x7 /* 111 */
 
 /* Control registers */
 
@@ -87,68 +87,69 @@ struct enc28j60_priv {
  * 00 = SPI accesses registers in Bank 0
  */
 enum enc28j60_banks {
-	BANK0,
-	BANK1,
-	BANK2,
-	BANK3,
+        BANK0,
+        BANK1,
+        BANK2,
+        BANK3,
 };
 
 /* bank-indepedent registers */
-#define ECON1 0x1F
-#define ECON1_RXEN BIT(2)
-#define ECON1_TXRTS BIT(3)
-#define ECON1_TXRST BIT(7)
+#define ECON1           0x1F
+#define ECON1_RXEN      BIT(2)
+#define ECON1_TXRTS     BIT(3)
+#define ECON1_TXRST     BIT(7)
 #define ECON1_BSEL_MASK GENMASK(1, 0)
-#define BIT_BSEL0 BIT(0)
-#define BIT_BSEL1 BIT(1)
+#define BIT_BSEL0       BIT(0)
+#define BIT_BSEL1       BIT(1)
 
-#define ECON2 0x1E
-#define ECON2_PKTDEC BIT(6)
-#define ECON2_AUTOINC BIT(7)
+#define ECON2           0x1E
+#define ECON2_PWRSV     BIT(5)
+#define ECON2_PKTDEC    BIT(6)
+#define ECON2_AUTOINC   BIT(7)
 
 /* ESTAT: ETHERNET STATUS REGISTER */
-#define ESTAT 0x1D
-#define ESTAT_TXABRT BIT(1) /* Transmit Abort Error bit */
-#define ESTAT_LATECOL BIT(4) /* Late Collision Error bit */
+#define ESTAT           0x1D
+#define ESTAT_TXABRT    BIT(1) /* Transmit Abort Error bit */
+#define ESTAT_LATECOL   BIT(4) /* Late Collision Error bit */
 
 /* EIE: ETHERNET INTERRUPT ENABLE REGISTER
  * EIE.RXERIE interrupt is typically issued whenever a packet is
  * dropped due to insufficient buffer space
  */
-#define EIE 0x1B
-#define EIE_RXERIE BIT(0) /* Receive Error Interrupt Enable bit */
-#define EIE_TXERIE BIT(1) /* Transmit Error Interrupt Enable bit */
-#define EIE_TXIE BIT(3) /* Transmit Enable bit */
-#define EIE_PKTIE BIT(6) /* Receive Packet Pending Interrupt Enable bit */
-#define EIE_INTIE BIT(7) /* Global INT Interrupt Enable bit */
+#define EIE             0x1B
+#define EIE_RXERIE      BIT(0) /* Receive Error Interrupt Enable bit */
+#define EIE_TXERIE      BIT(1) /* Transmit Error Interrupt Enable bit */
+#define EIE_TXIE        BIT(3) /* Transmit Enable bit */
+#define EIE_PKTIE       BIT(6) /* Receive Packet Pending Interrupt Enable bit */
+#define EIE_INTIE       BIT(7) /* Global INT Interrupt Enable bit */
 
 /* EIR: ETHERNET INTERRUPT REQUEST (FLAG) REGISTER */
-#define EIR 0x1C
-#define EIR_RXERIF BIT(0)
-#define EIR_TXERIF BIT(1)
-#define EIR_TXIF BIT(3) /* Transmit Interrupt Flag bit */
-#define EIR_PKTIF BIT(6) /* Receive Packet Pending Interrupt Flag bit */
+#define EIR         0x1C
+#define EIR_RXERIF  BIT(0)
+#define EIR_TXERIF  BIT(1)
+#define EIR_TXIF    BIT(3) /* Transmit Interrupt Flag bit */
+#define EIR_PKTIF   BIT(6) /* Receive Packet Pending Interrupt Flag bit */
 
 /* Bank 1 */
 #define EPKTCNT 0x19
 
 /* Bank 2 */
-#define MACON1 0x00
-#define MACON1_MARXEN BIT(0)
-#define MACON1_RXPAUS BIT(2)
-#define MACON1_TXPAUS BIT(3)
-#define MACON3 0x02
-#define MACON3_FULDPX BIT(0)
-#define MACON3_FRMLNEN BIT(1)
-#define MACON3_TXCRCEN BIT(4)
-#define MACON3_PADCFG GENMASK(7, 5)
-#define MABBIPG 0x04
-#define BBIPG_FULDPX 0x15
-#define MAIPGL 0x06
-#define MAIPGH 0x07
+#define MACON1          0x00
+#define MACON1_MARXEN   BIT(0)
+#define MACON1_RXPAUS   BIT(2)
+#define MACON1_TXPAUS   BIT(3)
+#define MACON3          0x02
+#define MACON3_FULDPX   BIT(0)
+#define MACON3_FRMLNEN  BIT(1)
+#define MACON3_TXCRCEN  BIT(4)
+#define MACON3_PADCFG   GENMASK(7, 5)
+#define MABBIPG         0x04
+#define BBIPG_FULDPX    0x15
+#define MAIPGL          0x06
+#define MAIPGH          0x07
 
-#define MIREGADR 0x14
-#define MICMD 0x12
+#define MIREGADR        0x14
+#define MICMD           0x12
 
 #define MIWRL 0x16
 #define MIWRH 0x17
@@ -158,9 +159,9 @@ enum enc28j60_banks {
 /* MAMXFL registers represent the maximum frame length
  * to be permitted to be received or transmitted.
  */
-#define MAX_FRAME_LEN 1518U
-#define MAMXFLL 0x0A
-#define MAMXFLH 0x0B
+#define MAX_FRAME_LEN   1518U
+#define MAMXFLL         0x0A
+#define MAMXFLH         0x0B
 
 /* Bank 3 */
 
