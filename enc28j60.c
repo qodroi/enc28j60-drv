@@ -30,16 +30,25 @@ static void enc28j60_hardware_init(struct net_device *net)
 	__spi_reg_write(priv->spi, EIR, 0x00);
 
 	__spi_sel_bank(priv->spi, BANK2);
+
 	/* enable packets to be received by the MAC,
 	 * enable pause control frame reception/transmission
 	 */
 	macon1_bits |= MACON1_MARXEN | MACON1_RXPAUS | MACON1_TXPAUS;
 	__spi_reg_write(priv->spi, MACON1, macon1_bits);
+
 	/* enable automatic padding: All short frames will be zero-padded to
 	 * 64 bytes and a valid CRC will then be appended.
-	 * enable full-duplex, enable transmit CRC
+         * enable full-duplex if set, enable transmit CRC
 	 */
-	macon3_bits |= MACON3_FULDPX | MACON3_TXCRCEN | MACON3_PADCFG;
+        macon3_bits |= MACON3_TXCRCEN | MACON3_PADCFG;
+        if (priv->full_duplex) {
+                macon3_bits |= MACON3_FULDPX;
+                /* Write the PDPXMD bit to confirm full-duplex op */
+                phcon_val = __spi_phy_read(net, PHCON1);
+                phcon_val |= PHCON1_PDPXMD;
+                __spi_phy_write(net, PHCON1, phcon_val);
+        }
 	__spi_reg_write(priv->spi, MACON3, macon3_bits);
 	/* Maximum allowed frame length to be transmitted or received */
 	__spi_w16(priv->spi, MAMXFLL, MAX_FRAME_LEN);
@@ -57,11 +66,6 @@ static void enc28j60_hardware_init(struct net_device *net)
 	__spi_w16(priv->spi, ETXNDL, TX_BUF_END);
 
 	__spi_bitfs(priv->spi, ECON2, ECON2_AUTOINC);
-
-	/* Write the PDPXMD bit to confirm full-duplex op */
-	phcon_val = __spi_phy_read(net, PHCON1);
-	phcon_val |= BIT(8);
-	__spi_phy_write(net, PHCON1, phcon_val);
 
 	mutex_unlock(&priv->lock);
 }

@@ -187,7 +187,9 @@ enum enc28j60_mac_addr_layout {
  * that implement MIIM
  */
 
-#define PHCON1 0x00
-#define PHSTAT1 0x01
+#define PHCON1 		0x00
+#define PHCON1_PDPXMD	BIT(8)
+
+#define PHSTAT1 	0x01
 
 #endif /* __ENC28J60_H__ */
